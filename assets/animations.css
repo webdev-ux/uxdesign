@@ -33,6 +33,10 @@ html.js .motion-reveal:not(.motion-visible) {
 .motion-stagger-4 { transition-delay: 300ms; }
 
 /* Design / Dev Switch (#skills) */
+html:not(.js) #mode-switch-btn {
+    display: none;
+}
+
 #mode-switch-btn {
     --knob-travel: 22px;
     position: relative;
@@ -74,7 +78,8 @@ html.js .motion-reveal:not(.motion-visible) {
     outline-offset: 2px;
 }
 
-#mode-switch-btn[data-state="on"] {
+#mode-switch-btn[data-state="on"],
+html[data-ux-mode="dev"] #mode-switch-btn {
     background-color: var(--accent);
     border-color: var(--accent);
 }
@@ -95,13 +100,15 @@ html.js .motion-reveal:not(.motion-visible) {
     transition: transform 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out;
 }
 
-#mode-switch-btn[data-state="on"] #mode-switch-knob {
+#mode-switch-btn[data-state="on"] #mode-switch-knob,
+html[data-ux-mode="dev"] #mode-switch-knob {
     transform: translateX(var(--knob-travel));
     background-color: var(--accent-foreground);
     color: var(--foreground);
 }
 
-#mode-switch-btn[data-state="on"] #mode-switch-knob::after {
+#mode-switch-btn[data-state="on"] #mode-switch-knob::after,
+html[data-ux-mode="dev"] #mode-switch-knob::after {
     content: "</>";
     font-size: 7px;
     letter-spacing: -0.04em;
@@ -111,15 +118,35 @@ html.js .motion-reveal:not(.motion-visible) {
     color: var(--muted-foreground);
     font-weight: 500;
     text-decoration: none;
+    cursor: pointer;
     transition: color 200ms ease-out;
 }
 
-#skills:not(.is-dev-mode) #label-design,
-#skills.is-dev-mode #label-dev {
+#skills[data-mode="design"] #label-design,
+#skills[data-mode="dev"] #label-dev,
+html[data-ux-mode="dev"] #skills #label-dev {
     color: var(--foreground);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+html[data-ux-mode="dev"] #skills #label-design {
+    color: var(--muted-foreground);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+@keyframes termFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #skills.mode-toggled[data-mode="design"] .design-text,
+    #skills.mode-toggled[data-mode="dev"] .dev-text {
+        animation: termFadeIn 180ms ease-out;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,14 +174,6 @@ html.js .motion-reveal:not(.motion-visible) {
 
     #mode-switch-btn:active {
         transform: none;
-    }
-
-    #skills li > .design-text,
-    #skills li > .dev-text,
-    #skills h3 > .design-text,
-    #skills h3 > .dev-text {
-        transform: none !important;
-        transition: opacity 150ms ease-out !important;
     }
 }
 

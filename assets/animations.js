@@ -214,28 +214,49 @@ if (document.readyState === 'loading') {
     setupThemeToggle();
 }
 
-// Skill Toggle Logic
+// Skill Toggle Logic (single source of truth: mode = "design" | "dev")
 const setupSkillToggle = () => {
-    const switchBtn = document.getElementById('mode-switch-btn');
-    const skillsSection = document.getElementById('skills');
+    const btn = document.getElementById('mode-switch-btn');
+    const skills = document.getElementById('skills');
+    const labelDesign = document.getElementById('label-design');
+    const labelDev = document.getElementById('label-dev');
+    const status = document.getElementById('mode-switch-status');
+    if (!btn || !skills) return;
 
-    if (!switchBtn || !skillsSection) return;
-
-    let isDevMode = switchBtn.getAttribute('aria-checked') === 'true';
-
-    const syncState = () => {
-        switchBtn.setAttribute('aria-checked', String(isDevMode));
-        switchBtn.setAttribute('data-state', isDevMode ? 'on' : 'off');
-        skillsSection.classList.toggle('is-dev-mode', isDevMode);
+    const getInitialMode = () => {
+        try {
+            const p = new URLSearchParams(location.search).get('mode');
+            if (p === 'dev' || p === 'design') return p;
+            return localStorage.getItem('ux-mode') === 'dev' ? 'dev' : 'design';
+        } catch {
+            return 'design';
+        }
     };
 
-    const toggleMode = () => {
-        isDevMode = !isDevMode;
-        syncState();
+    let mode = getInitialMode();
+
+    const applyMode = (next, announce) => {
+        mode = next === 'dev' ? 'dev' : 'design';
+        const isDev = mode === 'dev';
+        document.documentElement.dataset.uxMode = mode;
+        skills.dataset.mode = mode;
+        btn.setAttribute('aria-checked', String(isDev));
+        btn.setAttribute('data-state', isDev ? 'on' : 'off');
+        try { localStorage.setItem('ux-mode', mode); } catch {}
+        if (announce) {
+            skills.classList.add('mode-toggled');
+            if (status) status.textContent = isDev ? 'Showing developer terms' : 'Showing design terms';
+        }
     };
 
-    syncState();
-    switchBtn.addEventListener('click', toggleMode);
+    applyMode(mode, false);
+    btn.addEventListener('click', () => applyMode(mode === 'dev' ? 'design' : 'dev', true));
+    btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); applyMode('design', true); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); applyMode('dev', true); }
+    });
+    if (labelDesign) labelDesign.addEventListener('click', () => applyMode('design', true));
+    if (labelDev) labelDev.addEventListener('click', () => applyMode('dev', true));
 };
 
 if (document.readyState === 'loading') {
